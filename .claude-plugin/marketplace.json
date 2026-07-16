@@ -1,0 +1,16 @@
+{
+  "name": "install-probe",
+  "owner": { "name": "Electornic" },
+  "description": "Marketplace for install-probe — a demo skill that verifies skill installation reliability.",
+  "plugins": [
+    {
+      "name": "install-probe",
+      "source": "./",
+      "description": "Stand-in demo skill that self-tests a skill installation and reports environment readiness. Read-only.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "keywords": ["agent-skills", "install-reliability", "preflight", "self-test", "demo"],
+      "skills": ["./skills/install-probe"]
+    }
+  ]
+}
