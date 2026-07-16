@@ -1,0 +1,11 @@
+=== install-probe ===
+INSTALL_PROBE_OK::install-probe@<VERSION>
+version: <VERSION>
+host/agent: <HOST>
+--- preflight (expected runtimes/CLIs) ---
+[<S>] git
+[<S>] node
+[<S>] python3
+[<S>] curl
+preflight: <N>/<M> expected present; <R> required missing -> OK
+=== end install-probe ===

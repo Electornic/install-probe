@@ -31,12 +31,13 @@ else
 fi
 [ -n "$VERSION" ] || VERSION="unknown"
 
-# --- expected tools ---
-# REQUIRED: absence => non-zero exit. install-probe itself needs only a POSIX
-#   shell, so REQUIRED is intentionally empty. A real skill lists its hard deps.
+# --- expected/required tool lists ---
+# Lists are assigned via positional params (set --) at point of use below, so
+# iteration word-splits identically in sh, bash, AND zsh. (zsh does NOT split
+# unquoted $var, so `for t in $LIST` would run once with the whole string —
+# a portability trap this script deliberately avoids.)
+# REQUIRED: absence => non-zero exit (the probe has none).
 # EXPECTED: demonstrative readiness check; absence is REPORTED, not fatal.
-REQUIRED=""
-EXPECTED="git node python3 curl"
 
 # --- host/agent detection (best-effort; "unknown" is an acceptable result) ---
 detect_host() {
@@ -79,13 +80,15 @@ check_tool() {
   fi
 }
 
-for t in $EXPECTED; do
+set -- git node python3 curl        # EXPECTED tools
+for t in "$@"; do
   check_tool "$t"
 done
 
 # --- required-tool gate ---
+set --                              # REQUIRED tools (none; e.g.: set -- node git)
 missing_required=""
-for t in $REQUIRED; do
+for t in "$@"; do
   if ! command -v "$t" >/dev/null 2>&1; then
     missing_required="${missing_required} ${t}"
   fi

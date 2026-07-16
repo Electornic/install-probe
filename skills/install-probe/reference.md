@@ -67,17 +67,30 @@ pinpoint the weak channel.
 
 ## REQUIRED vs EXPECTED — how a real skill extends the probe
 
-Near the top of each script:
+In `preflight.sh`, tool lists are set via **positional params** so iteration
+word-splits identically in sh, bash, AND zsh (zsh does not split unquoted
+`$var` — a real portability trap, caught by the Phase 3 cross-shell check):
 
 ```
-REQUIRED=""                         # hard deps: missing => non-zero exit
-EXPECTED="git node python3 curl"    # demonstrative: missing => reported only
+set --                              # REQUIRED: absence => non-zero exit (none for the probe)
+set -- git node python3 curl        # EXPECTED: demonstrative; absence => reported only
 ```
 
-`install-probe` keeps `REQUIRED` empty because a probe has no hard dependency
-beyond a shell. When this probe is swapped for the real skill, move that
-skill's true dependencies into `REQUIRED`; they then gate preflight properly.
-The `EXPECTED` list stays as an at-a-glance readiness snapshot.
+`install-probe` keeps REQUIRED empty because a probe has no hard dependency
+beyond a shell. When this probe is swapped for the real skill, add that skill's
+true dependencies to the REQUIRED `set --`; they then gate preflight properly.
+The EXPECTED list stays as an at-a-glance readiness snapshot.
+
+## Self-test & golden fixture
+
+`scripts/selftest.sh` is the machine-checkable acceptance check. It runs
+`preflight.sh` and asserts: AC1 marker present + version-pinned, AC2 output
+structure intact, AC3 tool-report completeness, AC4 exit code, AC5 a
+**normalized golden fixture** (`tests/golden/preflight.golden.txt`). The golden
+normalizes away volatile fields (version, host, tool versions, found/missing,
+counts), so it matches on any machine/OS — that is what makes it an env-drift
+proof rather than a brittle byte-diff. Verified matching across sh/bash/zsh/dash
+× normal/stripped environments.
 
 Dependencies are declared in prose (there is no structured manifest in the
 Agent Skills format) — see `SKILL.md` §Dependencies and this section.

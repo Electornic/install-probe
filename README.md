@@ -107,7 +107,18 @@ INSTALL_PROBE_OK::install-probe@0.1.0
 ```
 
 and the `@version` matches [`skills/install-probe/VERSION`](skills/install-probe/VERSION).
-A machine check:
+
+The canonical acceptance check is the bundled **self-test**, which asserts the
+marker + version pin, output structure, tool-report completeness, exit code, and
+a normalized **golden fixture** (env-drift robust — it matches on any machine
+because tool versions, host, and counts are normalized out):
+
+```
+sh skills/install-probe/scripts/selftest.sh
+```
+
+It prints one `[PASS]`/`[FAIL]` per criterion and exits non-zero on any failure.
+Quick one-liner alternative:
 
 ```
 sh skills/install-probe/scripts/preflight.sh | grep -qx "INSTALL_PROBE_OK::install-probe@$(cat skills/install-probe/VERSION)" \
@@ -115,7 +126,8 @@ sh skills/install-probe/scripts/preflight.sh | grep -qx "INSTALL_PROBE_OK::insta
 ```
 
 Exit code is `0` when no **required** tool is missing. Missing *expected*
-(demonstrative) tools are reported but non-fatal.
+(demonstrative) tools are reported but non-fatal. The golden fixture lives at
+`skills/install-probe/tests/golden/preflight.golden.txt`.
 
 ---
 
